@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hub OSINT — Gratuitas & Pagas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1020; --panel:#111833; --muted:#aab2d5; --text:#e8ecff;
+    --brand:#6aa8ff; --brand-2:#7ef0d4; --card:#0f1730; --border:#22305f; --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#080c1a 0%,var(--bg) 40%,#0a1228 100%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;backdrop-filter:saturate(160%) blur(10px);background:linear-gradient(180deg,rgba(11,16,32,.9),rgba(11,16,32,.6));border-bottom:1px solid var(--border)}
+  .wrap{max-width:1200px;margin:0 auto;padding:18px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:42px;height:42px;border-radius:12px;background:
+      radial-gradient(120% 120% at 0% 0%,var(--brand) 0%,transparent 60%),
+      radial-gradient(120% 120% at 100% 100%,var(--brand-2) 0%,transparent 60%),
+      linear-gradient(135deg,#0e1840,#0c1330);
+    box-shadow:inset 0 0 20px rgba(122,197,255,.2),var(--shadow)}
+  h1{margin:0;font-size:clamp(20px,3.2vw,30px)}
+  .subtitle{color:var(--muted);font-size:14px}
+  main{padding:24px 18px}
+  h2{margin-top:40px;font-size:24px;border-bottom:1px solid var(--border);padding-bottom:6px}
+  h3{margin:0;font-size:18px}
+  p{margin:0;color:#cfd6ff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:16px}
+  .card{background:linear-gradient(180deg,#0f1632 0%,var(--panel) 100%);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+  .badge{position:absolute;top:12px;right:12px;font-size:11px;background:#0c1330;border:1px solid var(--border);color:#b9c5ff;padding:5px 8px;border-radius:999px}
+  .actions{margin-top:auto}
+  .btn{display:inline-block;border:1px solid var(--border);background:#0f1a3d;color:#eaf1ff;padding:9px 12px;border-radius:10px;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none}
+  .btn:hover{border-color:#7aa7ff;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(180deg,#1a2e66,#1a2550);border-color:#4063c9}
+  .note{margin:12px 0 24px;padding:12px 14px;border-radius:12px;background:#0e1b3c;border:1px solid var(--border);color:#cfe6ff;font-size:13px}
+  .pill{font-size:12px;color:#b7c6ff;background:#0c1430;border:1px solid var(--border);padding:5px 8px;border-radius:999px;display:inline-flex;gap:8px;align-items:center}
+  .footer{margin-top:28px;padding:16px;font-size:12px;color:#a7b4e7;border-top:1px solid var(--border)}
+  /* Navegação suave e compensação do header */
+  html{scroll-behavior:smooth;scroll-padding-top:90px}
+  #assistente, #global, #brasil{scroll-margin-top:90px}
+  /* Destaque de card */
+  .card.featured{border-color:#7aa7ff;box-shadow:0 0 0 2px rgba(122,167,255,.2), var(--shadow)}
+  .card.featured .badge{background:#0f264f;color:#bfe0ff;border-color:#6aa8ff}
+  /* Assistente OSINT */
+  .assistant{margin:12px 0 24px;padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(180deg,#0f1632 0%,var(--panel) 100%);box-shadow:var(--shadow)}
+  .form{display:grid;gap:12px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:13px;color:#b9c5ff}
+  input[type="text"], input[type="password"], textarea, select{background:#0c1430;border:1px solid var(--border);color:#e8ecff;border-radius:10px;padding:10px;font-family:inherit;font-size:14px}
+  textarea{min-height:110px;resize:vertical}
+  .checkbox-group{display:flex;flex-wrap:wrap;gap:8px}
+  .checkbox{display:flex;align-items:center;gap:8px;background:#0c1430;border:1px solid var(--border);color:#d4dbff;padding:6px 10px;border-radius:999px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px}
+  .result{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#0e1b3c;color:#cfe6ff;font-size:14px;white-space:pre-wrap}
+  .result h4{margin:6px 0 8px;font-size:16px}
+  .muted{color:#aab2d5}
+ </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>Hub OSINT — Gratuitas & Pagas</h1>
+        <div class="subtitle">Ferramentas web para pesquisa em domínios, IPs, web, e-mails, redes sociais e mais</div>
+      </div>
+    </div>
+    <div class="controls">
+      <a class="btn primary" href="https://link-rastreamento.onrender.com/" target="_blank" rel="noopener noreferrer">Link Rastreamento</a>
+      <a class="btn" href="#assistente">Assistente</a>
+      <a class="btn" href="#global">Global</a>
+      <a class="btn" href="#brasil">Brasil</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="note">
+    <span class="pill">⚠️ Uso responsável</span>
+    Utilize estas ferramentas apenas para fins legítimos: pesquisa, auditorias autorizadas e segurança defensiva.
+  </div>
+
+  <!-- ASSISTENTE OSINT -->
+  <h2 id="assistente">🤖 Assistente OSINT</h2>
+  <section class="assistant">
+    <form id="assistant-form" class="form" onsubmit="return false;">
+      <div class="field">
+        <label for="apiKey">OpenAI API Key <span class="muted">(não será salva, usada apenas nesta sessão)</span></label>
+        <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="model">Modelo</label>
+        <select id="model">
+          <option value="gpt-4o-mini" selected>gpt-4o-mini</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="caseDesc">Descrição do caso</label>
+        <textarea id="caseDesc" rows="6" placeholder="Descreva o caso, contexto, IOCs, metas e restrições (ex.: domínio, IP, username, phishing, CNPJ, tribunal, etc.)"></textarea>
+      </div>
+      <div class="field">
+        <label>Presets rápidos</label>
+        <div class="controls">
+          <button type="button" class="btn" data-preset="phishing">Phishing</button>
+          <button type="button" class="btn" data-preset="dominio">Domínio</button>
+          <button type="button" class="btn" data-preset="username">Username</button>
+          <button type="button" class="btn" data-preset="brasil">Brasil</button>
+          <button type="button" class="btn" data-preset="imagemrosto">Imagem/Rosto</button>
+          <button type="button" class="btn" data-preset="geoip">Geo IP</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Escopos</label>
+        <div class="checkbox-group">
+          <label class="checkbox"><input type="checkbox" value="DNS & Domínios" checked> DNS & Domínios</label>
+          <label class="checkbox"><input type="checkbox" value="Redes & IPs" checked> Redes & IPs</label>
+          <label class="checkbox"><input type="checkbox" value="Web & Arquivos Públicos" checked> Web & Arquivos Públicos</label>
+          <label class="checkbox"><input type="checkbox" value="E-mails & Credenciais" checked> E-mails & Credenciais</label>
+          <label class="checkbox"><input type="checkbox" value="Redes Sociais & Pessoas" checked> Redes Sociais & Pessoas</label>
+          <label class="checkbox"><input type="checkbox" value="Malware / URL" checked> Malware / URL</label>
+          <label class="checkbox"><input type="checkbox" value="Automação & Frameworks"> Automação & Frameworks</label>
+          <label class="checkbox"><input type="checkbox" value="Metadados & Arquivos"> Metadados & Arquivos</label>
+          <label class="checkbox"><input type="checkbox" value="Brasil — Nacionais"> Brasil — Nacionais</label>
+          <label class="checkbox"><input type="checkbox" value="Brasil — Justiça & Eleições"> Brasil — Justiça & Eleições</label>
+          <label class="checkbox"><input type="checkbox" value="Brasil — Regionais"> Brasil — Regionais</label>
+          <label class="checkbox"><input type="checkbox" value="Brasil — Pagas"> Brasil — Pagas</label>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn primary" id="btnSuggest">Sugerir plano</button>
+        <button type="button" class="btn" id="btnClear">Limpar</button>
+        <button type="button" class="btn" id="btnCopy">Copiar relatório</button>
+        <button type="button" class="btn" id="btnDownload">Baixar .md</button>
+        <button type="button" class="btn" id="btnSave">Salvar caso</button>
+        <button type="button" class="btn" id="btnLoad">Carregar caso</button>
+      </div>
+    </form>
+    <div id="planOutput" class="result"></div>
+    <div id="reportOutput" class="result"></div>
+  </section>
+
+  <!-- GRATUITAS -->
+  <h2 id="global">🔓 Ferramentas Gratuitas</h2>
+
+  <h3>DNS & Domínios</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">DNS</span><h3>DomainTools WHOIS</h3><p>Consulta WHOIS de domínios para ver registros básicos.</p><div class="actions"><a class="btn primary" href="https://whois.domaintools.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">DNS</span><h3>RDAP.org</h3><p>Consulta padronizada de domínios/IPs em registries oficiais.</p><div class="actions"><a class="btn primary" href="https://rdap.org" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">DNS</span><h3>MXToolbox</h3><p>Testes de DNS, IP e e-mail (MX, SPF, Blacklist).</p><div class="actions"><a class="btn primary" href="https://mxtoolbox.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">DNS</span><h3>crt.sh</h3><p>Busca em logs de transparência de certificados TLS (subdomínios).</p><div class="actions"><a class="btn primary" href="https://crt.sh" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">DNS</span><h3>DNSDumpster</h3><p>Mapeia subdomínios e registros DNS públicos.</p><div class="actions"><a class="btn primary" href="https://dnsdumpster.com" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Redes & IPs</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">IPs</span><h3>Shodan (versão free limitada)</h3><p>Busca por serviços e dispositivos expostos na internet.</p><div class="actions"><a class="btn primary" href="https://www.shodan.io" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>Censys (free limitado)</h3><p>Indexação de serviços/certificados TLS, pivot por banners.</p><div class="actions"><a class="btn primary" href="https://censys.io" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>GreyNoise Visualizer</h3><p>Classificação de IPs: scanners, benignos, maliciosos.</p><div class="actions"><a class="btn primary" href="https://viz.greynoise.io" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>AbuseIPDB</h3><p>Ver reputação e denúncias de abuso para IPs.</p><div class="actions"><a class="btn primary" href="https://www.abuseipdb.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>IPinfo</h3><p>Geo, ASN e dados de IP (versão free limitada).</p><div class="actions"><a class="btn primary" href="https://ipinfo.io" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>BGP Toolkit</h3><p>Pesquisa ASN, prefixos e peers de rede.</p><div class="actions"><a class="btn primary" href="https://bgp.he.net" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>RIPEstat</h3><p>Dados sobre prefixos e ASNs (Europa/ME, mas global também).</p><div class="actions"><a class="btn primary" href="https://stat.ripe.net" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>KeyCDN IP Location Finder</h3><p>Geo IP por ASN, cidade, coordenadas e rede (visual rápido).</p><div class="actions"><a class="btn primary" href="https://tools.keycdn.com/geo" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>IP Geolocation.io</h3><p>Geo IP (API e web) com detalhes de localização e rede.</p><div class="actions"><a class="btn primary" href="https://ipgeolocation.io/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>IPLocation.io</h3><p>Verificação de localização de IP com múltiplas bases.</p><div class="actions"><a class="btn primary" href="https://iplocation.io/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>MaxMind GeoIP Demo</h3><p>Demo pública do banco GeoIP da MaxMind.</p><div class="actions"><a class="btn primary" href="https://www.maxmind.com/en/geoip-demo" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>Geolocation.com</h3><p>Consulta de geolocalização de IPs online.</p><div class="actions"><a class="btn primary" href="https://www.geolocation.com/" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Web & Arquivos Públicos</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Web</span><h3>Wayback Machine</h3><p>Versões históricas de sites (capturas).</p><div class="actions"><a class="btn primary" href="https://web.archive.org" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>archive.today</h3><p>Snapshots imutáveis de páginas web.</p><div class="actions"><a class="btn primary" href="https://archive.today" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>urlscan.io</h3><p>Análise de páginas (requests, capturas).</p><div class="actions"><a class="btn primary" href="https://urlscan.io" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>PublicWWW</h3><p>Busca por trechos de código/IDs em sites.</p><div class="actions"><a class="btn primary" href="https://publicwww.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>Intelligence X</h3><p>Busca em leaks, domínios, PGP e Dark Web (parte free).</p><div class="actions"><a class="btn primary" href="https://intelx.io" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Buscadores & Metabuscadores (Privacidade)</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Web</span><h3>DuckDuckGo</h3><p>Busca privada sem rastreamento e com filtros rápidos.</p><div class="actions"><a class="btn primary" href="https://duckduckgo.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>Startpage</h3><p>Metabuscador que usa resultados do Google preservando sua privacidade.</p><div class="actions"><a class="btn primary" href="https://www.startpage.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>Brave Search</h3><p>Busca independente com foco em privacidade e resultados de qualidade.</p><div class="actions"><a class="btn primary" href="https://search.brave.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>Metager</h3><p>Metabuscador alemão com ênfase em anonimato e transparência.</p><div class="actions"><a class="btn primary" href="https://metager.org/" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Busca Reversa de Imagens</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Web</span><h3>Google Images</h3><p>Busca reversa para encontrar fontes e contextos de imagens.</p><div class="actions"><a class="btn primary" href="https://images.google.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>TinEye</h3><p>Busca por correspondências de imagem em diversos sites.</p><div class="actions"><a class="btn primary" href="https://tineye.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>Yandex Images</h3><p>Busca reversa útil para contexto visual e imagens similares.</p><div class="actions"><a class="btn primary" href="https://yandex.com/images/" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Gerenciadores de Senha (Higiene & Segurança)</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Web</span><h3>Bitwarden</h3><p>Gerenciador de senhas open source (cloud/self-hosted) com foco em segurança.</p><div class="actions"><a class="btn primary" href="https://bitwarden.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>1Password</h3><p>Gerenciador premium com recursos para equipes e auditoria.</p><div class="actions"><a class="btn primary" href="https://1password.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>LastPass</h3><p>Gerenciador popular com opção freemium — use com boas práticas.</p><div class="actions"><a class="btn primary" href="https://www.lastpass.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Web</span><h3>NordPass</h3><p>Gerenciador com 2FA, compartilhamento e monitoramento de vazamentos.</p><div class="actions"><a class="btn primary" href="https://nordpass.com/" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>E-mails & Credenciais</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">E-mail</span><h3>Google Toolbox Messageheader</h3><p>Analisa cabeçalhos de e-mail e servidores envolvidos.</p><div class="actions"><a class="btn primary" href="https://toolbox.googleapps.com/apps/messageheader" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">E-mail</span><h3>Have I Been Pwned</h3><p>Verifica se e-mails apareceram em vazamentos.</p><div class="actions"><a class="btn primary" href="https://haveibeenpwned.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">E-mail</span><h3>Epieos</h3><p>Busca OSINT por e-mail (perfis e informações vinculadas).</p><div class="actions"><a class="btn primary" href="https://epieos.com/" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Redes Sociais & Pessoas</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Pessoas</span><h3>OSINT Framework</h3><p>Mapa interativo de recursos OSINT por tema.</p><div class="actions"><a class="btn primary" href="https://osintframework.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Pessoas</span><h3>WhatsMyName</h3><p>Verifica usernames em centenas de sites.</p><div class="actions"><a class="btn primary" href="https://whatsmyname.app" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Pessoas</span><h3>Namechk</h3><p>Checa usernames e domínios correspondentes.</p><div class="actions"><a class="btn primary" href="https://namechk.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Pessoas</span><h3>Social Searcher</h3><p>Busca em redes sociais (posts públicos).</p><div class="actions"><a class="btn primary" href="https://www.social-searcher.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Pessoas</span><h3>Instagram</h3><p>Rede social — ponto de partida para coleta de perfis públicos.</p><div class="actions"><a class="btn primary" href="https://www.instagram.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Pessoas</span><h3>Twitter (X)</h3><p>Rede social — análise de perfis e publicações públicas.</p><div class="actions"><a class="btn primary" href="https://twitter.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Pessoas</span><h3>Facebook</h3><p>Rede social — busca e verificação de perfis/páginas públicas.</p><div class="actions"><a class="btn primary" href="https://www.facebook.com/" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Comparação de Fotos e Rostos</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Pessoas</span><h3>FaceComparison.toolpie</h3><p>Comparação de rostos em imagens — verificação visual (uso responsável).</p><div class="actions"><a class="btn primary" href="https://facecomparison.toolpie.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Pessoas</span><h3>ProFaceFinder</h3><p>Comparação facial assistida por IA — similaridade entre imagens.</p><div class="actions"><a class="btn primary" href="https://profacefinder.com/face-comparison/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Pessoas</span><h3>PimEyes</h3><p>Busca por rostos (reconhecimento facial) — ver limitações legais.</p><div class="actions"><a class="btn primary" href="https://pimeyes.com/en" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Malware / URL</h3>
+  <section class="grid">
+    <div class="card featured"><span class="badge">Segurança</span><h3>Link Rastreamento</h3><p>Cria links de rastreio para capturar IP e metadados de cliques (uso responsável).</p><div class="actions"><a class="btn primary" href="https://link-rastreamento.onrender.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Segurança</span><h3>VirusTotal</h3><p>Análise de arquivos/URLs, relacionamentos, DNS passivo.</p><div class="actions"><a class="btn primary" href="https://www.virustotal.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Segurança</span><h3>Hybrid Analysis</h3><p>Sandbox para análise de arquivos/URLs.</p><div class="actions"><a class="btn primary" href="https://www.hybrid-analysis.com" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <!-- PAGAS / FREEMIUM -->
+  <h2>💳 Ferramentas Pagas / Freemium</h2>
+
+  <h3>DNS & Domínios</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">DNS</span><h3>SecurityTrails</h3><p>Passive DNS, histórico e dados de infraestrutura (free limitado, login).</p><div class="actions"><a class="btn primary" href="https://securitytrails.com" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Redes & IPs</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">IPs</span><h3>FOFA</h3><p>Motor de busca de ativos expostos (free limitado).</p><div class="actions"><a class="btn primary" href="https://fofa.info" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">IPs</span><h3>ZoomEye</h3><p>Busca por hosts e serviços (conta necessária).</p><div class="actions"><a class="btn primary" href="https://www.zoomeye.org" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>E-mails & Credenciais</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">E-mail</span><h3>DeHashed</h3><p>Busca em vazamentos (conta paga).</p><div class="actions"><a class="btn primary" href="https://www.dehashed.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">E-mail</span><h3>LeakCheck</h3><p>Verificação de credenciais expostas (freemium).</p><div class="actions"><a class="btn primary" href="https://leakcheck.io" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">E-mail</span><h3>Emailrep.io</h3><p>Reputação de e-mails (API, free limitado).</p><div class="actions"><a class="btn primary" href="https://emailrep.io" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">E-mail</span><h3>Hunter.io</h3><p>Busca de e-mails corporativos (freemium, login).</p><div class="actions"><a class="btn primary" href="https://hunter.io/email-finder" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">E-mail</span><h3>Leak-Lookup</h3><p>Consulta bancos de dados de vazamentos (serviço freemium/pago).</p><div class="actions"><a class="btn primary" href="https://leak-lookup.com/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">E-mail</span><h3>BreachDirectory</h3><p>Busca por e-mails/usuários em bases vazadas (freemium/pago).</p><div class="actions"><a class="btn primary" href="https://breachdirectory.org/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">E-mail</span><h3>Skrapp.io</h3><p>Email finder para prospecção (freemium/pago).</p><div class="actions"><a class="btn primary" href="https://skrapp.io/email-finder" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Automação & Frameworks</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">OSINT</span><h3>SpiderFoot HX</h3><p>Versão SaaS de automação OSINT (pago, trial disponível).</p><div class="actions"><a class="btn primary" href="https://www.spiderfoot.net" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">OSINT</span><h3>Maltego CE</h3><p>Visualização de relacionamentos OSINT (free limitado, conta).</p><div class="actions"><a class="btn primary" href="https://www.maltego.com/ce/" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Metadados & Arquivos</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Metadados</span><h3>ExifTool (online viewers)</h3><p>Versões web permitem analisar metadados (algumas freemium).</p><div class="actions"><a class="btn primary" href="https://exif.regex.info/exif.cgi" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <!-- BRASIL -->
+  <h2 id="brasil">🇧🇷 Brasil</h2>
+
+  <h3>Gratuitas — Nacionais</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">CNPJ</span><h3>Receita Federal (CNPJ)</h3><p>Consulta situação cadastral de empresas.</p><div class="actions"><a class="btn primary" href="https://www.gov.br/receitafederal/pt-br" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Governo</span><h3>Portal da Transparência</h3><p>Dados de gastos públicos, convênios e servidores.</p><div class="actions"><a class="btn primary" href="https://www.portaltransparencia.gov.br" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">DOU</span><h3>Diário Oficial da União</h3><p>Publicações oficiais da União.</p><div class="actions"><a class="btn primary" href="https://www.in.gov.br" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Justiça & Eleições</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Justiça</span><h3>CNJ - PJe</h3><p>Consulta processual nacional.</p><div class="actions"><a class="btn primary" href="https://www.cnj.jus.br/pjecnj/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Eleitoral</span><h3>TSE - DivulgaCandContas</h3><p>Informações sobre candidatos e contas eleitorais.</p><div class="actions"><a class="btn primary" href="https://divulgacandcontas.tse.jus.br/" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Jurisprudência</span><h3>JusBrasil</h3><p>Agregador de jurisprudência e diários oficiais.</p><div class="actions"><a class="btn primary" href="https://www.jusbrasil.com.br" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Gratuitas — Regionais</h3>
+  <h3>Tribunais Estaduais</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">TJ-SP</span><h3>Tribunal de Justiça de SP</h3><p>Consulta processual e jurisprudência.</p><div class="actions"><a class="btn primary" href="https://esaj.tjsp.jus.br" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">TJ-RJ</span><h3>Tribunal de Justiça do RJ</h3><p>Consulta processual online.</p><div class="actions"><a class="btn primary" href="https://www4.tjrj.jus.br/consultaProcessoWebV2" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">TJ-MG</span><h3>Tribunal de Justiça de MG</h3><p>Pesquisa em processos judiciais de MG.</p><div class="actions"><a class="btn primary" href="https://www4.tjmg.jus.br/juridico/sf/proc_resultado.jsp" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">TJ-BA</span><h3>Tribunal de Justiça da BA</h3><p>Consulta de processos e publicações.</p><div class="actions"><a class="btn primary" href="https://esaj.tjba.jus.br" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Diários Oficiais Estaduais</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">SP</span><h3>Diário Oficial de São Paulo</h3><p>Publicações oficiais do estado de SP.</p><div class="actions"><a class="btn primary" href="https://www.imprensaoficial.com.br" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">RJ</span><h3>Diário Oficial do RJ</h3><p>Publicações oficiais do estado do RJ.</p><div class="actions"><a class="btn primary" href="https://www.ioerj.com.br" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">MG</span><h3>Diário Oficial de Minas Gerais</h3><p>Publicações oficiais do estado de MG.</p><div class="actions"><a class="btn primary" href="https://www.jornalminas.mg.gov.br" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h2>💳 Pagas / Freemium — Brasil</h2>
+  <h3>Pesquisa & Crédito</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Pessoas</span><h3>Escavador</h3><p>Busca de pessoas, processos e publicações (freemium).</p><div class="actions"><a class="btn primary" href="https://www.escavador.com" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Crédito</span><h3>Boa Vista</h3><p>Relatórios de crédito (pago).</p><div class="actions"><a class="btn primary" href="https://www.boavistaservicos.com.br" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Crédito</span><h3>Serasa</h3><p>Consulta básica grátis, relatórios detalhados pagos.</p><div class="actions"><a class="btn primary" href="https://www.serasa.com.br" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <h3>Conteúdo Jurídico</h3>
+  <section class="grid">
+    <div class="card"><span class="badge">Juris</span><h3>ConJur</h3><p>Notícias e análises jurídicas (premium disponível).</p><div class="actions"><a class="btn primary" href="https://www.conjur.com.br" target="_blank">Abrir</a></div></div>
+    <div class="card"><span class="badge">Juris</span><h3>Migalhas</h3><p>Conteúdo jurídico — parte grátis, parte pago.</p><div class="actions"><a class="btn primary" href="https://www.migalhas.com.br" target="_blank">Abrir</a></div></div>
+  </section>
+
+  <div class="footer">
+    Feito por <strong>Agente X</strong> — Hub OSINT atualizado, apenas ferramentas web.
+  </div>
+  </main>
+
+  <script>
+  (function(){
+    const qs = (s, el=document) => el.querySelector(s);
+    const qsa = (s, el=document) => Array.from(el.querySelectorAll(s));
+
+    const order = [
+      'DNS & Domínios',
+      'Redes & IPs',
+      'Web & Arquivos Públicos',
+      'E-mails & Credenciais',
+      'Redes Sociais & Pessoas',
+      'Malware / URL',
+      'Automação & Frameworks',
+      'Metadados & Arquivos',
+      'Brasil — Nacionais',
+      'Brasil — Justiça & Eleições',
+      'Brasil — Regionais',
+      'Brasil — Pagas'
+    ];
+
+    // Ajusta a ordem dinamicamente para casos de phishing
+    function currentOrder(desc){
+      const base = order.slice();
+      const t = (desc||'').toLowerCase();
+      const isPhishing = /phishing|ip\s*logger|grabify|rastreamento de link|tracking\s*link/.test(t);
+      const isImage = /imagem|imagens|foto|fotos|rosto|rostos|facial|reconhecimento facial|tineye|yandex|google images|pimeyes|facecomparison|profacefinder/.test(t);
+      if(isPhishing){
+        // mover "Malware / URL" para logo antes de "Web & Arquivos Públicos"
+        const idxMal = base.indexOf('Malware / URL');
+        const idxWeb = base.indexOf('Web & Arquivos Públicos');
+        if(idxMal > -1 && idxWeb > -1 && idxMal > idxWeb){
+          const [item] = base.splice(idxMal,1);
+          base.splice(idxWeb,0,item);
+        }
+      }
+      if(isImage){
+        // trazer "Redes Sociais & Pessoas" e "Web & Arquivos Públicos" para o topo, nessa ordem
+        const moveFront = (cat) => {
+          const idx = base.indexOf(cat);
+          if(idx > 0){
+            const [it] = base.splice(idx,1);
+            base.splice(0,0,it);
+          }
+        };
+        moveFront('Web & Arquivos Públicos');
+        moveFront('Redes Sociais & Pessoas');
+      }
+      return base;
+    }
+
+    function nearestHeadingBefore(sectionEl){
+      let el = sectionEl;
+      while(el && el.previousElementSibling){
+        el = el.previousElementSibling;
+        if(el.tagName === 'H3' || el.tagName === 'H2') return el;
+      }
+      return null;
+    }
+
+    function normalizeCategory(hText, badgeText, isBrasil){
+      const h = (hText||'').toLowerCase();
+      const b = (badgeText||'').toLowerCase();
+      if(isBrasil){
+        if(h.includes('gratuitas — nacionais') || ['cnpj','governo','dou'].some(k => b.includes(k))) return 'Brasil — Nacionais';
+        if(h.includes('justiça') || h.includes('eleições') || ['justiça','eleitoral','jurisprudência','juris'].some(k => b.includes(k))) return 'Brasil — Justiça & Eleições';
+        if(h.includes('diários oficiais') || h.includes('tribunais') || ['tj-','sp','rj','mg','ba'].some(k => b.includes(k))) return 'Brasil — Regionais';
+        if(h.includes('pagas') || ['crédito','juris','pessoas'].some(k => b.includes(k))) return 'Brasil — Pagas';
+      }
+      if(h.includes('dns') || b === 'dns') return 'DNS & Domínios';
+      if(h.includes('redes') || h.includes('ips') || b === 'ips') return 'Redes & IPs';
+      if(h.includes('web') || h.includes('arquivos') || b === 'web') return 'Web & Arquivos Públicos';
+      if(h.includes('e-mails') || h.includes('credenciais') || b === 'e-mail') return 'E-mails & Credenciais';
+      if(h.includes('redes sociais') || h.includes('pessoas') || b === 'pessoas') return 'Redes Sociais & Pessoas';
+      if(h.includes('malware') || h.includes('url') || b === 'segurança') return 'Malware / URL';
+      if(h.includes('automação') || h.includes('frameworks') || b === 'osint') return 'Automação & Frameworks';
+      if(h.includes('metadados') || b === 'metadados') return 'Metadados & Arquivos';
+      return 'Web & Arquivos Públicos';
+    }
+
+    function buildToolsCatalog(){
+      const tools = {};
+      const brasilH2 = document.getElementById('brasil');
+      const cards = qsa('.card');
+      for(const card of cards){
+        const section = card.closest('section') || card.parentElement;
+        const heading = nearestHeadingBefore(section);
+        const hText = heading ? heading.textContent.trim() : '';
+        const badge = qs('.badge', card);
+        const badgeText = badge ? badge.textContent.trim() : '';
+        const titleEl = qs('h3', card);
+        const name = titleEl ? titleEl.textContent.trim() : 'Ferramenta';
+        const linkEl = qs('.actions a, a.btn, a', card);
+        const href = linkEl ? linkEl.getAttribute('href') : '#';
+
+        const isBrasil = brasilH2 ? !!(brasilH2.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING) : false;
+        const category = normalizeCategory(hText, badgeText, isBrasil);
+        if(!tools[category]) tools[category] = [];
+        tools[category].push({ name, url: href, badge: badgeText, isBrasil });
+      }
+      // Ordenar ferramentas por ordem de aparição (já está), limitar algumas categorias
+      return tools;
+    }
+
+    function selectedScopes(){
+      return qsa('.checkbox-group input[type="checkbox"]:checked').map(i => i.value);
+    }
+
+    // Sinais do caso e escopos inteligentes
+    function extractSignals(desc){
+      const t = (desc||'').toLowerCase();
+      const email = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(t);
+      const telefone = /(\+?55\s?)?\(?\d{2}\)?[\s-]?\d{4,5}[\s-]?\d{4}/.test(t);
+      const cpf = /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/.test(t);
+      const ip = /\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(t);
+      const url = /https?:\/\//.test(t);
+      const dominio = /\b([a-z0-9-]+\.)+[a-z]{2,}\b/.test(t) && !url;
+      const imagem = /imagem|imagens|foto|fotos|rosto|rostos|facial|reconhecimento facial|tineye|yandex|google images|pimeyes|facecomparison|profacefinder/.test(t);
+      return { email, telefone, cpf, ip, url, dominio, imagem };
+    }
+
+    const DEFAULT_SCOPES = [
+      'DNS & Domínios','Redes & IPs','Web & Arquivos Públicos','E-mails & Credenciais','Redes Sociais & Pessoas','Malware / URL'
+    ];
+    function isDefaultScopes(scopes){
+      if(scopes.length !== DEFAULT_SCOPES.length) return false;
+      return DEFAULT_SCOPES.every(s=>scopes.includes(s));
+    }
+
+    function signalsToCategories(sig){
+      const set = new Set();
+      if(sig.email){ set.add('E-mails & Credenciais'); set.add('Redes Sociais & Pessoas'); }
+      if(sig.telefone){ set.add('Redes Sociais & Pessoas'); }
+      if(sig.cpf){ set.add('Brasil — Justiça & Eleições'); }
+      if(sig.dominio){ set.add('DNS & Domínios'); set.add('Web & Arquivos Públicos'); set.add('Redes & IPs'); }
+      if(sig.url){ set.add('Web & Arquivos Públicos'); set.add('Malware / URL'); }
+      if(sig.ip){ set.add('Redes & IPs'); }
+      if(sig.imagem){ set.add('Redes Sociais & Pessoas'); set.add('Web & Arquivos Públicos'); }
+      // fallback mínimo se nada detectado
+      if(set.size === 0){ ['DNS & Domínios','Redes & IPs','Web & Arquivos Públicos'].forEach(c=>set.add(c)); }
+      return Array.from(set);
+    }
+
+    // Priorização de ferramentas por categoria/caso
+    function scoreTool(cat, toolName, signals){
+      const n = (toolName||'').toLowerCase();
+      let s = 0;
+      if(cat === 'E-mails & Credenciais'){
+        if(n.includes('have i been pwned')) s+=6;
+        if(n.includes('emailrep')) s+=5;
+        if(n.includes('epieos')) s+=5;
+        if(n.includes('dehashed')) s+=3;
+        if(n.includes('leakcheck')) s+=2;
+        if(n.includes('leak-lookup')||n.includes('breachdirectory')) s+=2;
+        if(n.includes('skrapp')) s+=1;
+        if(n.includes('messageheader')) s+=1;
+        if(signals.email) s+=3;
+      }
+      if(cat === 'Redes Sociais & Pessoas'){
+        if(n.includes('whatsmyname')) s+=6;
+        if(n.includes('namechk')) s+=5;
+        if(n.includes('social searcher')) s+=4;
+        if(n.includes('instagram')||n.includes('twitter')||n.includes('facebook')) s+=3;
+        if(signals.telefone || signals.email) s+=2;
+      }
+      if(cat === 'Malware / URL'){
+        if(n.includes('link rastreamento')) s+=8;
+        if(n.includes('virustotal')) s+=6;
+        if(n.includes('hybrid analysis')) s+=4;
+        if(signals.url) s+=3;
+      }
+      if(cat === 'DNS & Domínios'){
+        if(n.includes('rdap')) s+=5;
+        if(n.includes('crt.sh')) s+=5;
+        if(n.includes('dnsdumpster')) s+=4;
+        if(n.includes('mxtoolbox')) s+=3;
+        if(signals.dominio) s+=3;
+      }
+      if(cat === 'Redes & IPs'){
+        if(n.includes('shodan')) s+=5;
+        if(n.includes('censys')) s+=4;
+        if(n.includes('abuseipdb')) s+=4;
+        if(n.includes('ipinfo')) s+=4;
+        if(n.includes('greynoise')) s+=3;
+        if(n.includes('keycdn')||n.includes('geolocation')||n.includes('iplocation')||n.includes('maxmind')) s+=3;
+        if(signals.ip) s+=3;
+      }
+      if(cat === 'Web & Arquivos Públicos'){
+        if(n.includes('urlscan')) s+=5;
+        if(n.includes('wayback')) s+=4;
+        if(n.includes('archive.today')) s+=3;
+        if(n.includes('publicwww')) s+=3;
+        if(n.includes('intelligence x')) s+=3;
+        if(signals.dominio || signals.url) s+=2;
+        if(signals.imagem && (n.includes('tineye')||n.includes('yandex')||n.includes('google images'))) s+=6;
+      }
+      if(cat === 'Brasil — Justiça & Eleições'){
+        if(n.includes('jusbrasil')) s+=6;
+        if(n.includes('divulgacandcontas')||n.includes('tse')) s+=4;
+        if(n.includes('cnj')) s+=3;
+        if(signals.cpf) s+=4;
+      }
+      return s;
+    }
+    function sortToolsForCategory(cat, tools, signals){
+      return tools.slice().sort((a,b)=>{
+        const sa = scoreTool(cat, a.name, signals);
+        const sb = scoreTool(cat, b.name, signals);
+        return sb - sa;
+      });
+    }
+
+    function computeNote(cat, signals){
+      if(cat === 'E-mails & Credenciais'){
+        return signals.email ? 'Priorize vazamentos (HIBP), reputação (Emailrep) e OSINT (Epieos).' : 'Valide exposição de e-mails e headers.';
+      }
+      if(cat === 'Redes Sociais & Pessoas'){
+        return signals.telefone || signals.email ? 'Busque perfis a partir de e-mail/telefone e correlacione sinais públicos.' : 'Procure perfis, nomes de usuário e sinais públicos.';
+      }
+      if(cat === 'Brasil — Justiça & Eleições'){
+        return signals.cpf ? 'Pesquise o CPF em bases jurídicas/eleitorais (uso responsável).' : 'Use fontes oficiais brasileiras pertinentes ao caso.';
+      }
+      if(cat === 'Malware / URL') return 'Analise URLs e artefatos suspeitos em sandboxes.';
+      if(cat === 'DNS & Domínios') return 'Mapeie WHOIS/RDAP, subdomínios e certificados.';
+      if(cat === 'Redes & IPs') return 'Cheque exposição de serviços, reputação e ASN.';
+      if(cat === 'Web & Arquivos Públicos') return 'Busque capturas e indicadores em páginas públicas.';
+      if(cat === 'Automação & Frameworks') return 'Considere automação e pivotagem visual.';
+      if(cat === 'Metadados & Arquivos') return 'Extraia metadados de imagens/arquivos.';
+      return 'Aplique verificação adicional.';
+    }
+
+    function detectCategoriesFromText(text){
+      const t = (text||'').toLowerCase();
+      const set = new Set();
+      if(/dom[ií]nio|whois|rdap|dns|subdom[ií]nio|certificado|crt\.sh|ct\s*log/.test(t)) set.add('DNS & Domínios');
+      if(/\bip\b|asn|porta|portas|banner|scanner|exposto|shodan|censys|bgp|greynoise|abuseipdb/.test(t)) set.add('Redes & IPs');
+      if(/site|url\b|p[aá]gina|arquivo p[uú]blico|snapshot|wayback|archive\.today|urlscan|publicwww|intel|imagem|imagens|foto|fotos|google images|tineye|yandex/i.test(t)) set.add('Web & Arquivos Públicos');
+      if(/e-?mail|email|credencial|vazamento|senha|pwned|spf|dkim|dmarc|phishing/.test(t)) set.add('E-mails & Credenciais');
+      if(/username|usu[aá]rio|perfil|rede social|twitter|instagram|facebook|tiktok|youtube|github|osint framework|namechk|whatsmyname|rosto|rostos|facial|pimeyes|facecomparison|profacefinder/.test(t)) set.add('Redes Sociais & Pessoas');
+      if(/malware|url maliciosa|anexo|sandbox|virus|vt|virustotal|h[aá]sh|md5|sha256|ioc|ip\s*logger|grabify|rastreamento de link|tracking\s*link|phishing/.test(t)) set.add('Malware / URL');
+      if(/autom[aá]?[cç][aã]o|framework|spiderfoot|maltego/.test(t)) set.add('Automação & Frameworks');
+      if(/metadado|exif|exiftool/.test(t)) set.add('Metadados & Arquivos');
+
+      // Brasil
+      if(/cnpj|empresa|receita|portal da transpar[êe]ncia|in\.gov\.br/.test(t)) set.add('Brasil — Nacionais');
+      if(/justi[cç]a|processo|tribunal|tjsp|tjrj|tjmg|tjba|elei[cç][aã]o|tse|candidato|di[aá]rio oficial/.test(t)){
+        set.add('Brasil — Justiça & Eleições');
+        set.add('Brasil — Regionais');
+      }
+      if(/serasa|boa vista|escavador|migalhas|conjur/.test(t)) set.add('Brasil — Pagas');
+
+      return Array.from(set);
+    }
+
+    function sortCategories(cats, desc){
+      const ord = currentOrder(desc);
+      return cats.slice().sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+    }
+
+    function buildPlan(desc, scopes, catalog){
+      const inferred = detectCategoriesFromText(desc);
+      const signals = extractSignals(desc);
+      const defaultSel = isDefaultScopes(scopes);
+      let wanted = new Set();
+      if(scopes.length && !defaultSel){
+        wanted = new Set(scopes);
+      } else {
+        const bySignals = new Set(signalsToCategories(signals));
+        const byInferred = new Set(inferred);
+        wanted = new Set([...bySignals, ...byInferred]);
+      }
+      // fallback baseline mínima se ainda vazio
+      if(wanted.size === 0){ ['DNS & Domínios','Redes & IPs','Web & Arquivos Públicos'].forEach(c=>wanted.add(c)); }
+      const cats = sortCategories(Array.from(wanted), desc);
+      const steps = [];
+      let stepNum = 1;
+      const used = new Set();
+
+      // Pré-passo para casos de imagem/rosto
+      const t = (desc||'').toLowerCase();
+      const isImage = /imagem|imagens|foto|fotos|rosto|rostos|facial|reconhecimento facial|tineye|yandex|google images|pimeyes|facecomparison|profacefinder/.test(t);
+      if(isImage){
+        const keywords = ['google images','tineye','yandex','yandex images','pimeyes','facecomparison','profacefinder'];
+        const actions = [];
+        for(const cat of Object.keys(catalog)){
+          for(const tool of catalog[cat]){
+            const nameL = (tool.name||'').toLowerCase();
+            if(keywords.some(k => nameL.includes(k))){
+              if(!used.has(tool.url)){
+                actions.push(`- [${tool.name}](${tool.url})`);
+                used.add(tool.url);
+              }
+            }
+          }
+        }
+        if(actions.length){
+          steps.push({step: stepNum++, category: 'Imagens & Rostos', actions, notes: 'Use busca reversa (Google/TinEye/Yandex) e comparação facial (PimEyes/FaceComparison/ProFaceFinder) para validar origem, contexto e similaridade.'});
+        }
+      }
+
+      for(const cat of cats){
+        const sorted = sortToolsForCategory(cat, (catalog[cat]||[]).filter(t => !used.has(t.url)), signals);
+        const tools = sorted.slice(0,3); // reduzir ruído: até 3 por categoria
+        if(!tools.length) continue;
+        const actions = tools.map(t=>`- [${t.name}](${t.url})`);
+        const notes = computeNote(cat, signals);
+        steps.push({step: stepNum++, category: cat, actions, notes});
+      }
+      return steps;
+    }
+
+    function stepsToMarkdown(desc, steps){
+      let md = `# Plano OSINT\n\n`;
+      md += `## Descrição do caso\n${desc ? desc.trim() : '(não informada)'}\n\n`;
+      md += `## Passo a passo sugerido\n`;
+      for(const s of steps){
+        md += `\n### Passo ${s.step} — ${s.category}\n`;
+        md += `${s.actions.join('\n')}\n`;
+        md += `\n> Nota: ${s.notes}\n`;
+      }
+      md += `\n---\n## Achados\n- \n\n## Evidências (links, capturas)\n- \n\n## IOCs (IPs, domínios, hashes)\n- \n\n## Conclusão\n- \n\n## Próximos passos\n- \n`;
+      return md;
+    }
+
+    async function callOpenAIPlan(apiKey, model, desc, steps, catalog){
+      try{
+        const categories = order.filter(c=>catalog[c] && catalog[c].length);
+        const toolList = categories.map(cat => {
+          const items = catalog[cat].slice(0,6).map(t => `- ${t.name}: ${t.url}`).join('\n');
+          return `### ${cat}\n${items}`;
+        }).join('\n\n');
+
+        const preliminary = stepsToMarkdown(desc, steps);
+
+        const body = {
+          model: model || 'gpt-4o-mini',
+          messages: [
+            {role:'system', content: 'Você é um assistente especialista em OSINT. Responda SEMPRE em português-BR. Use SOMENTE as ferramentas fornecidas. Produza um plano ENXUTO, sem redundâncias, com passos claros e acionáveis.'},
+            {role:'user', content: `Descrição do caso:\n${desc}\n\nFerramentas disponíveis (use SOMENTE estas):\n${toolList}\n\nPlano preliminar (regras):\n${preliminary}\n\nRefine o plano com as seguintes restrições:\n- No MÁXIMO 6 passos.\n- No MÁXIMO 3 ferramentas por passo.\n- NÃO repita ferramentas em passos diferentes.\n- REMOVA categorias irrelevantes ao caso.\n- Seja conciso, sem redundâncias.\nResponda em Markdown.`}
+          ],
+          temperature: 0.1
+        };
+
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify(body)
+        });
+        if(!res.ok){
+          const err = await res.text();
+          throw new Error(`OpenAI erro ${res.status}: ${err}`);
+        }
+        const data = await res.json();
+        const content = data.choices?.[0]?.message?.content || '';
+        return content;
+      }catch(e){
+        console.error(e);
+        return `Falha ao consultar OpenAI: ${e.message}. Usando plano baseado em regras.`;
+      }
+    }
+
+    // UI wiring
+    let lastReport = '';
+    const btnSuggest = qs('#btnSuggest');
+    const btnClear = qs('#btnClear');
+    const btnCopy = qs('#btnCopy');
+    const btnDownload = qs('#btnDownload');
+    const outPlan = qs('#planOutput');
+    const outReport = qs('#reportOutput');
+    const btnSave = qs('#btnSave');
+    const btnLoad = qs('#btnLoad');
+    const STORAGE_KEY = 'hubOsint_assistant_case_v1';
+
+    // Persistência da OpenAI API Key (localStorage)
+    const APIKEY_STORAGE = 'hubOsint_openai_api_key';
+    const inpApiKey = qs('#apiKey');
+    if(inpApiKey){
+      const savedKey = localStorage.getItem(APIKEY_STORAGE);
+      if(savedKey) inpApiKey.value = savedKey;
+      const persistKey = () => {
+        const v = (inpApiKey.value || '').trim();
+        if(v){ localStorage.setItem(APIKEY_STORAGE, v); }
+        else { localStorage.removeItem(APIKEY_STORAGE); }
+      };
+      inpApiKey.addEventListener('change', persistKey);
+      inpApiKey.addEventListener('input', persistKey);
+      inpApiKey.addEventListener('blur', persistKey);
+    }
+
+    // Presets
+    function setScopes(cats){
+      const inputs = qsa('.checkbox-group input[type="checkbox"]');
+      inputs.forEach(i => { i.checked = cats.includes(i.value); });
+    }
+    function setDesc(text){
+      const el = qs('#caseDesc');
+      if(el) el.value = (text||'').trim();
+    }
+    function setPreset(key){
+      if(!key) return;
+      if(key === 'phishing'){
+        setDesc(`Possível campanha de phishing envolvendo e-mail e URL suspeita.
+Indicadores: remetente desconhecido, link encurtado e anexo.
+Objetivo: validar se a URL/e-mail é malicioso, extrair IOCs e evidências.`);
+        setScopes(['E-mails & Credenciais','Web & Arquivos Públicos','Malware / URL','DNS & Domínios']);
+      } else if(key === 'dominio'){
+        setDesc(`Enumeração de domínio e infraestrutura.
+Objetivo: coletar WHOIS/RDAP, subdomínios, certificados, exposição de serviços e histórico público.`);
+        setScopes(['DNS & Domínios','Redes & IPs','Web & Arquivos Públicos','Automação & Frameworks','Metadados & Arquivos']);
+      } else if(key === 'username'){
+        setDesc(`Investigação de username/persona em redes sociais.
+Objetivo: localizar perfis, correlacionar sinais públicos e coletar evidências.`);
+        setScopes(['Redes Sociais & Pessoas','Web & Arquivos Públicos','E-mails & Credenciais']);
+      } else if(key === 'brasil'){
+        setDesc(`Pesquisa OSINT Brasil (CNPJ, processos, diários oficiais e eleições).
+Objetivo: levantar dados oficiais e registros públicos relacionados.`);
+        setScopes(['Brasil — Nacionais','Brasil — Justiça & Eleições','Brasil — Regionais','Brasil — Pagas']);
+      } else if(key === 'imagemrosto'){
+        setDesc(`Análise de imagem/rosto para verificação de origem, contexto e similaridade.
+Objetivo: usar busca reversa e comparação facial (PimEyes/FaceComparison/ProFaceFinder) para validar a procedência e vínculos.`);
+        setScopes(['Redes Sociais & Pessoas','Web & Arquivos Públicos','Metadados & Arquivos']);
+      } else if(key === 'geoip'){
+        setDesc(`Geo IP e infraestrutura de rede.
+Objetivo: identificar localização aproximada, ASN, reputação e exposição de serviços do IP/ASN.`);
+        setScopes(['Redes & IPs','Web & Arquivos Públicos']);
+      }
+    }
+    const presetButtons = qsa('button[data-preset]');
+    presetButtons.forEach(btn => btn.addEventListener('click', () => setPreset(btn.dataset.preset)));
+
+    btnSuggest?.addEventListener('click', async () => {
+      const desc = (qs('#caseDesc')?.value || '').trim();
+      const scopes = selectedScopes();
+      const catalog = buildToolsCatalog();
+      const steps = buildPlan(desc, scopes, catalog);
+      const md = stepsToMarkdown(desc, steps);
+
+      // Preferir exibir o plano refinado quando disponível; o plano por regras fica opcional
+      outPlan.innerHTML = `<h4>Plano sugerido (motor de regras)</h4>\n<pre class="muted">${md.replace(/[&<>]/g, s=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[s]))}</pre>`;
+
+      const apiKey = (qs('#apiKey')?.value || '').trim();
+      const model = (qs('#model')?.value || 'gpt-4o-mini');
+      let aiMd = '';
+      if(apiKey){
+        outPlan.innerHTML = '<div class="muted">Consultando OpenAI (gpt-4o-mini)...</div>';
+        aiMd = await callOpenAIPlan(apiKey, model, desc, steps, catalog);
+        const prelim = `<details><summary>Plano preliminar (regras)</summary><pre class="muted">${md.replace(/[&<>]/g, s=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[s]))}</pre></details>`;
+        outPlan.innerHTML = `<h4>Plano refinado (OpenAI)</h4>\n<pre>${aiMd.replace(/[&<>]/g, s=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[s]))}</pre>` + prelim;
+      } else {
+        outPlan.insertAdjacentHTML('beforeend', '<div class="muted">Dica: informe a API Key para obter um plano refinado pela OpenAI.</div>');
+      }
+
+      // Relatório: manter somente o plano refinado quando houver OpenAI para evitar redundância
+      lastReport = `# Relatório OSINT\n\n${apiKey && aiMd ? '## Plano (OpenAI)\n' + aiMd + '\n\n' : '## Plano (Regras)\n\n' + md}`;
+      outReport.textContent = lastReport;
+    });
+
+    btnClear?.addEventListener('click', () => {
+      const form = qs('#assistant-form');
+      form?.reset();
+      // Reaplicar API Key salva (não apagar ao limpar o formulário)
+      if(inpApiKey){
+        const savedKey = localStorage.getItem(APIKEY_STORAGE);
+        if(savedKey) inpApiKey.value = savedKey;
+      }
+      outPlan.textContent = '';
+      outReport.textContent = '';
+      lastReport = '';
+    });
+
+    btnCopy?.addEventListener('click', async () => {
+      try{
+        if(!lastReport){
+          const text = outReport.textContent || '';
+          if(!text){ alert('Nada para copiar ainda.'); return; }
+          await navigator.clipboard.writeText(text);
+          alert('Relatório copiado.');
+          return;
+        }
+        await navigator.clipboard.writeText(lastReport);
+        alert('Relatório copiado.');
+      }catch(e){ alert('Falha ao copiar para a área de transferência.'); }
+    });
+
+    btnDownload?.addEventListener('click', () => {
+      const text = lastReport || outReport.textContent || '';
+      if(!text){ alert('Nada para baixar ainda.'); return; }
+      const blob = new Blob([text], {type:'text/markdown;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'relatorio-osint.md';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    });
+
+    // Salvar / Carregar caso (sem API Key)
+    function readCaseFromUI(){
+      return {
+        desc: (qs('#caseDesc')?.value || '').trim(),
+        scopes: selectedScopes(),
+        model: (qs('#model')?.value || 'gpt-4o-mini'),
+        savedAt: new Date().toISOString()
+      };
+    }
+    function applyCaseToUI(data){
+      try{
+        if(!data) return;
+        if(typeof data.desc === 'string') setDesc(data.desc);
+        if(Array.isArray(data.scopes)) setScopes(data.scopes);
+        if(data.model && qs('#model')) qs('#model').value = data.model;
+      }catch(e){ /* noop */ }
+    }
+    btnSave?.addEventListener('click', () => {
+      try{
+        const payload = readCaseFromUI();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        alert('Caso salvo com sucesso.');
+      }catch(e){
+        alert('Falha ao salvar o caso. Verifique as permissões do navegador.');
+      }
+    });
+    btnLoad?.addEventListener('click', () => {
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw){ alert('Nenhum caso salvo encontrado.'); return; }
+        const data = JSON.parse(raw);
+        applyCaseToUI(data);
+        alert('Caso carregado.');
+      }catch(e){
+        alert('Falha ao carregar o caso.');
+      }
+    });
+
+  })();
+  </script>
+
+  </body>
+  </html>
